@@ -42,10 +42,17 @@ export const MapLegend: React.FC<MapLegendProps> = ({ activeFilter }) => {
             </button>
           </div>
           <ul className="space-y-2">
-            {items.map((item, idx) => (
-              <li key={idx} className="flex items-center gap-2">
-                <span className="block w-4 h-4 rounded-sm shadow-sm" style={{ backgroundColor: item.color }}></span>
-                <span className="text-xs text-on-surface-variant">{item.label}</span>
+            {items.map((item: { color: string; label: string; desc?: string }, idx: number) => (
+              <li key={idx} className="flex items-start gap-2">
+                <span className="block w-4 h-4 rounded-sm shadow-sm shrink-0 mt-0.5" style={{ backgroundColor: item.color }}></span>
+                <div className="flex flex-col">
+                  <span className="text-xs font-medium text-on-surface-variant leading-tight">{item.label}</span>
+                  {item.desc && (
+                    <span className="text-[10px] text-on-surface-variant/80 leading-snug mt-0.5 max-w-[210px]">
+                      {item.desc}
+                    </span>
+                  )}
+                </div>
               </li>
             ))}
           </ul>

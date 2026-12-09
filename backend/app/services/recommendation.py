@@ -273,7 +273,7 @@ def rank_crop_suitabilities(crop_suitabilities: list[Any]) -> list[CropRankingIt
         lim_factors = item.limiting_factors
 
         # 1-sentence Indonesian reasoning
-        crop_label = CROP_LABELS.get(crop, crop.title())
+        crop_label = CROP_LABELS.get(crop, crop.replace("_", " ").title())
         if s_class == "S1":
             reason = f"{crop_label} sangat sesuai (S1) tanpa faktor pembatas utama pada lahan ini."
         elif s_class == "S2":
@@ -476,7 +476,7 @@ def build_ai_analysis(
     generated_at = datetime.now(UTC).isoformat()
 
     latest_review = get_latest_analysis_review(area_id, db=db)
-
+    
     # 1. Handle no-data / insufficient data
     if has_insufficient_data(area):
         return AiAnalysisRead(

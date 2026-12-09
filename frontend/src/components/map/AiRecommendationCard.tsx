@@ -10,6 +10,7 @@ import { useHaraAnalysis } from '../../hooks/useHaraAnalysis';
 import { ZoneBadge } from './ZoneBadge';
 import { ConfidenceMeter } from './ConfidenceMeter';
 import { WhyRecommendationAccordion } from './WhyRecommendationAccordion';
+import { CropInteractionBox } from './CropInteractionBox';
 import { analysisService } from '../../services/analysis.service';
 import { useToast } from '../../contexts/ToastContext';
 import type { GeoJSONFeature, ReviewDecision } from '../../types/api.types';
@@ -86,6 +87,19 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
 
   const topCrop = analysis.crop_ranking[0];
 
+  const getZoneMeaning = (zoneKey?: string): string => {
+    switch (zoneKey) {
+      case 'high':
+        return 'Lahan memiliki cadangan hara makro (N, P, K) yang tinggi dibanding rata-rata wilayah Bogor. Produktivitas sangat potensial jika keasaman (pH) tetap dikelola dengan baik.';
+      case 'medium':
+        return 'Lahan memiliki reaksi tanah (pH) relatif seimbang serta kandungan P dan K cukup baik, namun memerlukan pemupukan Nitrogen (N) berimbang untuk hasil optimal.';
+      case 'low':
+        return 'Lahan mengalami keterbatasan hara (cenderung masam serta rendah Fosfor dan Kalium). Memerlukan pembenahan tanah dasar (pengapuran, bahan organik, SP-36/KCl).';
+      default:
+        return 'Data hara pada poligon ini belum lengkap untuk menentukan makna kelas kesuburan.';
+    }
+  };
+
   const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedFeature?.properties?.id) return;
@@ -126,6 +140,12 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
             </div>
           </div>
           <ZoneBadge zone={analysis.zone} />
+        </div>
+
+        {/* Makna Kelas Zona Kesuburan */}
+        <div className="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/40 text-[11px] text-on-surface-variant leading-relaxed">
+          <span className="font-semibold text-on-surface">Makna Kelas Zona: </span>
+          {getZoneMeaning(analysis.zone?.zone_key)}
         </div>
 
         {/* Confidence Meter */}
@@ -257,6 +277,12 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
           topCrop={topCrop}
           limitingFactors={analysis.limiting_factors}
           summary={analysis.summary}
+        />
+
+        {/* Interaksi 2 Arah: Uji & Kelola Komoditas */}
+        <CropInteractionBox
+          selectedFeature={selectedFeature}
+          onCropCatalogUpdated={() => void refetch()}
         />
 
         {/* Riwayat Tinjauan Pakar Terakhir */}

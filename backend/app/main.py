@@ -5,6 +5,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from app.api.admin import router as admin_router
 from app.api.analysis import router as analysis_router
 from app.api.auth import router as auth_router
+from app.api.crops import router as crops_router
 from app.api.expert import router as expert_router
 from app.api.hara import router as hara_router
 from app.api.health import router as health_router
@@ -55,6 +56,7 @@ def create_app() -> FastAPI:
                 from app.api.admin import ensure_admin_tables
                 from app.api.glossaries import ensure_glossary_tables
                 from app.models.zone_cluster import ensure_zone_cluster_tables
+                from app.services.crop_service import ensure_crop_tables
 
                 with SessionLocal() as db:
                     ensure_saved_region_tables(db)
@@ -62,6 +64,7 @@ def create_app() -> FastAPI:
                     ensure_admin_tables(db)
                     ensure_glossary_tables(db)
                     ensure_zone_cluster_tables(db)
+                    ensure_crop_tables(db)
 
             import threading
             threading.Thread(target=run_db_migrations_bg, daemon=True).start()
@@ -95,6 +98,7 @@ def create_app() -> FastAPI:
     app.include_router(expert_glossaries_router)
     app.include_router(expert_analytics_router)
     app.include_router(analysis_router)
+    app.include_router(crops_router)
 
     return app
 

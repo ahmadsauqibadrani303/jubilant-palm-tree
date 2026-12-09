@@ -17,10 +17,26 @@ export const MAP_LEGENDS = {
   Zona: {
     title: 'Zona Kesuburan Tanah (AI)',
     items: [
-      { color: '#10B981', label: 'Zona Subur Tinggi' },
-      { color: '#F59E0B', label: 'Zona Subur Sedang' },
-      { color: '#EF4444', label: 'Zona Subur Rendah' },
-      { color: '#9CA3AF', label: 'Tidak Ada Data / Air' }
+      {
+        color: '#10B981',
+        label: 'Zona Subur Tinggi (Kaya NPK)',
+        desc: 'Cadangan hara makro N, P, K melimpah; kelola pH bila tanah masam'
+      },
+      {
+        color: '#F59E0B',
+        label: 'Zona Subur Sedang (Cukup Seimbang)',
+        desc: 'pH relatif optimal & K/P baik; perlu pemupukan N berimbang'
+      },
+      {
+        color: '#EF4444',
+        label: 'Zona Subur Rendah (Defisit Hara)',
+        desc: 'Cenderung masam & rendah P/K; perlu pembenahan tanah & kapur'
+      },
+      {
+        color: '#9CA3AF',
+        label: 'Tidak Ada Data / Air',
+        desc: 'Badan air atau area non-pertanian tanpa data hara terukur'
+      }
     ]
   },
   pH: {

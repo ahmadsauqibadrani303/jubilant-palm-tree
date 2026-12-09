@@ -378,7 +378,10 @@ def classify_crop_param(
     return 4
 
 
-def calculate_python_suitability(area: HaraFeature) -> list[CropSuitability]:
+def calculate_python_suitability(
+    area: HaraFeature,
+    criteria_map: dict[str, dict[str, tuple[float | None, float | None, float | None, float | None, float | None, float | None]]] | None = None,
+) -> list[CropSuitability]:
     results = []
     props = area.properties
     vals = {
@@ -389,8 +392,9 @@ def calculate_python_suitability(area: HaraFeature) -> list[CropSuitability]:
     }
 
     classes_map = {1: "S1", 2: "S2", 3: "S3", 4: "N"}
+    active_criteria = criteria_map if criteria_map else CROP_CRITERIA
 
-    for crop, criteria_set in CROP_CRITERIA.items():
+    for crop, criteria_set in active_criteria.items():
         ranks = {}
         for param, criteria in criteria_set.items():
             ranks[param] = classify_crop_param(vals[param], criteria)
@@ -420,6 +424,15 @@ def calculate_python_suitability(area: HaraFeature) -> list[CropSuitability]:
 
 def get_crop_suitability(area: HaraFeature, db: Session | None = None) -> list[CropSuitability]:
     if db is not None:
+        from app.services.crop_service import load_active_crop_criteria_map
+
+        dynamic_map = load_active_crop_criteria_map(db)
+        if dynamic_map:
+            return calculate_python_suitability(
+                area,
+                criteria_map={k: v["criteria"] for k, v in dynamic_map.items()},
+            )
+
         try:
             if db.get_bind().dialect.name == "postgresql":
                 rows = db.execute(
@@ -433,18 +446,19 @@ def get_crop_suitability(area: HaraFeature, db: Session | None = None) -> list[C
                     ),
                     {"area_id": area.properties.id},
                 ).mappings().all()
-                return [
-                    CropSuitability(
-                        crop=row["crop"],
-                        suitability_class=row["class"],
-                        limiting_factors=row["limiting_factors"],
-                        ph_class=row["ph_class"],
-                        n_class=row["n_class"],
-                        p_class=row["p_class"],
-                        k_class=row["k_class"],
-                    )
-                    for row in rows
-                ]
+                if rows:
+                    return [
+                        CropSuitability(
+                            crop=row["crop"],
+                            suitability_class=row["class"],
+                            limiting_factors=row["limiting_factors"],
+                            ph_class=row["ph_class"],
+                            n_class=row["n_class"],
+                            p_class=row["p_class"],
+                            k_class=row["k_class"],
+                        )
+                        for row in rows
+                    ]
         except Exception:
             pass
 

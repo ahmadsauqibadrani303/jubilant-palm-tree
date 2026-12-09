@@ -324,3 +324,83 @@ export interface ReviewQueueItem {
   reasons: string[];
   latest_review?: AnalysisReviewRead | null;
 }
+
+export interface CropCriteriaRead {
+  id: number;
+  crop_key: string;
+  crop_label: string;
+  ph_s1_min: number;
+  ph_s1_max: number;
+  ph_s2_min?: number | null;
+  ph_s2_max?: number | null;
+  ph_s3_min?: number | null;
+  ph_s3_max?: number | null;
+  n_s1_min: number;
+  n_s2_min?: number | null;
+  n_s3_min?: number | null;
+  p_s1_min: number;
+  p_s2_min?: number | null;
+  p_s3_min?: number | null;
+  k_s1_min: number;
+  k_s2_min?: number | null;
+  k_s3_min?: number | null;
+  source_reference: string;
+  is_active: boolean;
+}
+
+export interface CropCriteriaCreate {
+  crop_label: string;
+  ph_s1_min: number;
+  ph_s1_max: number;
+  n_s1_min: number;
+  p_s1_min: number;
+  k_s1_min: number;
+  source_reference: string;
+}
+
+export interface CropCriteriaUpdate {
+  crop_label?: string;
+  ph_s1_min?: number;
+  ph_s1_max?: number;
+  n_s1_min?: number;
+  p_s1_min?: number;
+  k_s1_min?: number;
+  source_reference?: string;
+}
+
+export interface NutrientGapItem {
+  param: string;
+  label: string;
+  current_value?: number | null;
+  target_s1: string;
+  param_class: string;
+  status: 'optimal' | 'needs_adjustment' | 'missing';
+  gap_note: string;
+}
+
+export interface CropCheckResponse {
+  area_id: number;
+  crop_key: string;
+  crop_label: string;
+  suitability_class: string;
+  suitability_label: string;
+  limiting_factors: string[];
+  nutrient_gaps: NutrientGapItem[];
+  ai_response: string;
+  action_suggestions: string[];
+  source_reference: string;
+  interaction_id?: number | null;
+  created_at: string;
+}
+
+export interface CropInteractionRead {
+  id: number;
+  area_id: number;
+  crop_key: string;
+  crop_label: string;
+  suitability_class: string;
+  limiting_factors: string[];
+  user_note?: string | null;
+  ai_response: string;
+  created_at: string;
+}
