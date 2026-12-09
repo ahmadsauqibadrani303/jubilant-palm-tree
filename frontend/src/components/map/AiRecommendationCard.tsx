@@ -235,6 +235,22 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
                   <p className="mt-1.5 text-[11px] text-on-surface-variant leading-relaxed">
                     {crop.reason}
                   </p>
+                  {(crop.crop_impact || crop.quick_action) && (
+                    <div className="mt-2 pt-2 border-t border-outline-variant/30 space-y-1 text-[11px] leading-snug">
+                      {crop.crop_impact && (
+                        <p className="text-on-surface/90">
+                          <span className="font-semibold text-on-surface">🌱 </span>
+                          {crop.crop_impact}
+                        </p>
+                      )}
+                      {crop.quick_action && (
+                        <p className="text-primary font-medium">
+                          <span className="font-semibold">🛠️ </span>
+                          {crop.quick_action}
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
               );
             })}

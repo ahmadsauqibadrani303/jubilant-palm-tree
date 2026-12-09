@@ -237,6 +237,8 @@ export interface CropRankingItem {
   class: 'S1' | 'S2' | 'S3' | 'N';
   limiting_factors: string[];
   reason: string;
+  crop_impact?: string | null;
+  quick_action?: string | null;
   not_recommended: boolean;
   ph_class: string;
   n_class: string;

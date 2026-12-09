@@ -258,6 +258,88 @@ def build_limiting_factor_details(diagnosis_factors: list[Any]) -> list[Limiting
     return constraints
 
 
+def build_crop_impact_and_action(
+    crop: str,
+    crop_label: str,
+    s_class: str,
+    lim_factors: list[str],
+) -> tuple[str, str]:
+    """
+    Generate crop-specific impact explanation and quick actionable guidance
+    based on Liebig suitability class and limiting factors.
+    """
+    if s_class == "S1":
+        return (
+            f"Kondisi hara dan pH mendukung pertumbuhan akar, fase vegetatif, serta pengisian hasil {crop_label} secara optimal.",
+            f"Pertahankan pemupukan berimbang dan tambahkan bahan organik rutin untuk menjaga kesuburan lahan bagi {crop_label}.",
+        )
+
+    factors = set(lim_factors)
+    impacts: list[str] = []
+    actions: list[str] = []
+
+    if crop == "jagung":
+        if "ph" in factors:
+            impacts.append("keasaman tanah yang kurang ideal menghambat penyerapan hara oleh akar muda jagung")
+            actions.append("tebar kapur pertanian/dolomit ~2 minggu sebelum tanam")
+        if "p" in factors:
+            impacts.append("defisit Fosfor memperlambat perkembangan akar awal serta pengisian tongkol jagung")
+            actions.append("berikan pupuk dasar Fosfat (SP-36/TSP) di dekat larikan tanam")
+        if "n" in factors:
+            impacts.append("kekurangan Nitrogen menyebabkan daun menguning dan pertumbuhan batang terhambat")
+            actions.append("aplikasikan pupuk Nitrogen (Urea) secara bertahap pada fase awal dan vegetatif aktif")
+        if "k" in factors:
+            impacts.append("rendahnya Kalium membuat batang jagung lebih rentan rebah dan ukuran biji kurang maksimal")
+            actions.append("tambahkan pupuk Kalium (KCl) untuk memperkuat batang dan pengisian bulir")
+    elif crop == "kacang_tanah":
+        if "ph" in factors:
+            impacts.append("tanah yang terlalu masam mengganggu aktivitas bakteri bintil akar pengikat Nitrogen pada kacang tanah")
+            actions.append("aplikasikan dolomit sebelum tanam untuk menetralkan area perakaran")
+        if "k" in factors:
+            impacts.append("kekurangan Kalium menghambat pembentukan dan pengisian polong kacang tanah")
+            actions.append("tambahkan pupuk Kalium (KCl) menjelang fase berbunga")
+        if "p" in factors:
+            impacts.append("defisit Fosfor menurunkan jumlah bunga dan pembentukan polong")
+            actions.append("berikan pupuk Fosfat (SP-36) sebagai pupuk dasar")
+        if "n" in factors:
+            impacts.append("kurangnya Nitrogen awal menghambat pertumbuhan tajuk sebelum bintil akar aktif")
+            actions.append("berikan pupuk starter Nitrogen secukupnya bersama kompos matang")
+    elif crop == "kakao":
+        if "ph" in factors:
+            impacts.append("keasaman tanah berlebih mengurangi ketersediaan hara mikro dan mengganggu perakaran dangkal kakao")
+            actions.append("berikan dolomit secara bertahap di piringan tajuk pohon")
+        if "n" in factors:
+            impacts.append("defisit Nitrogen menghambat pembentukan tunas baru dan daun produktif kakao")
+            actions.append("berikan pupuk Urea atau pupuk organik terfermentasi di sekitar tajuk")
+        if "p" in factors:
+            impacts.append("kekurangan Fosfor menurunkan pembungaan serta daya tahan akar kakao")
+            actions.append("tambahkan pupuk Fosfat (SP-36) secara berkala")
+        if "k" in factors:
+            impacts.append("rendahnya Kalium menurunkan jumlah buah jadi dan kualitas ukuran biji kakao")
+            actions.append("aplikasikan pupuk KCl saat awal musim hujan")
+    else:
+        if "ph" in factors:
+            impacts.append(f"pH tanah di luar rentang ideal menghambat penyerapan nutrisi oleh akar {crop_label}")
+            actions.append(f"lakukan pengapuran (dolomit) untuk menyesuaikan pH menuju target ideal {crop_label}")
+        if "n" in factors:
+            impacts.append(f"defisit Nitrogen menghambat pertumbuhan daun dan fase vegetatif awal {crop_label}")
+            actions.append("tambahkan pupuk Nitrogen (Urea) atau pupuk organik matang")
+        if "p" in factors:
+            impacts.append(f"kekurangan Fosfor memperlambat perkembangan akar serta pembentukan bunga/buah {crop_label}")
+            actions.append("berikan pupuk dasar Fosfat (SP-36 / TSP)")
+        if "k" in factors:
+            impacts.append(f"rendahnya Kalium menurunkan daya tahan {crop_label} terhadap stres serta kualitas hasil panen")
+            actions.append("tambahkan pupuk Kalium (KCl) secara terukur")
+
+    if not impacts:
+        impacts.append(f"keterbatasan kondisi lahan dapat menurunkan produktivitas {crop_label} dibanding potensi optimalnya")
+        actions.append("lakukan uji tanah lapangan dan konsultasikan dengan penyuluh sebelum tanam")
+
+    impact_text = f"Dampak ke {crop_label}: " + "; ".join(impacts).capitalize() + "."
+    action_text = "Tindakan singkat: " + "; ".join(actions).capitalize() + " (konfirmasi dosis dengan penyuluh)."
+    return impact_text, action_text
+
+
 def rank_crop_suitabilities(crop_suitabilities: list[Any]) -> list[CropRankingItem]:
     """
     Rank 3 crops by:
@@ -286,6 +368,13 @@ def rank_crop_suitabilities(crop_suitabilities: list[Any]) -> list[CropRankingIt
             lim_str = ", ".join(lim_factors) if lim_factors else "keterbatasan biofisik tanah"
             reason = f"{crop_label} tidak direkomendasikan (N) karena kendala berat pada {lim_str}."
 
+        crop_impact, quick_action = build_crop_impact_and_action(
+            crop=crop,
+            crop_label=crop_label,
+            s_class=s_class,
+            lim_factors=lim_factors,
+        )
+
         ranked_items.append(
             CropRankingItem(
                 crop=crop,
@@ -293,6 +382,8 @@ def rank_crop_suitabilities(crop_suitabilities: list[Any]) -> list[CropRankingIt
                 suitability_class=s_class,
                 limiting_factors=lim_factors,
                 reason=reason,
+                crop_impact=crop_impact,
+                quick_action=quick_action,
                 not_recommended=(s_class == "N"),
                 ph_class=item.ph_class,
                 n_class=item.n_class,

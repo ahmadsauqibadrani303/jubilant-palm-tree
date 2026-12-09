@@ -38,6 +38,8 @@ class CropRankingItem(BaseModel):
     suitability_class: str = Field(alias="class")
     limiting_factors: list[str]
     reason: str
+    crop_impact: str | None = None
+    quick_action: str | None = None
     not_recommended: bool
     ph_class: str
     n_class: str
