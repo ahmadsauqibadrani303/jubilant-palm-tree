@@ -98,7 +98,7 @@ Actual High [   6   13    1 ]
 ### Analisis Jujur terhadap Target
 
 > [!CAUTION]
-> **Di bawah target:** Macro Precision = 0.33 (target ≥ 0.90) dan Macro Recall = 0.31 (target ≥ 0.85). Angka ini **jauh di bawah target yang ditetapkan di PROMPTS.md**.
+> **Di bawah target:** Macro Precision = 0.33 (target ≥ 0.90) dan Macro Recall = 0.31 (target ≥ 0.85). Angka ini **jauh di bawah target mutu NFR yang ditetapkan**.
 
 **Penyebab utama ketidaksesuaian:**
 
