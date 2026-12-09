@@ -22,8 +22,9 @@ from contextlib import asynccontextmanager
 def create_app() -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        import os
         import sys
-        if "pytest" not in sys.modules:
+        if "pytest" not in sys.modules and not os.environ.get("VERCEL"):
             print(f"Loaded CORS origins: {settings.backend_cors_origins}")
 
             def run_db_migrations_bg():
