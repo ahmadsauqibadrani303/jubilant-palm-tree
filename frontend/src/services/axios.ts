@@ -4,9 +4,7 @@ export const apiClient = axios.create({
   baseURL:
     import.meta.env.VITE_API_URL && import.meta.env.VITE_API_URL.trim() !== ''
       ? import.meta.env.VITE_API_URL
-      : (import.meta.env.DEV
-          ? 'http://127.0.0.1:8000'
-          : 'https://repair-realistic-because-reflected.trycloudflare.com'),
+      : (import.meta.env.DEV ? 'http://127.0.0.1:8000' : ''),
   headers: {
     'Content-Type': 'application/json',
   },
