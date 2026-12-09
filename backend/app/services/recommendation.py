@@ -265,13 +265,13 @@ def build_crop_impact_and_action(
     lim_factors: list[str],
 ) -> tuple[str, str]:
     """
-    Generate crop-specific impact explanation and quick actionable guidance
+    Generate plain, farmer-friendly impact explanation and quick actionable guidance
     based on Liebig suitability class and limiting factors.
     """
     if s_class == "S1":
         return (
-            f"Kondisi hara dan pH mendukung pertumbuhan akar, fase vegetatif, serta pengisian hasil {crop_label} secara optimal.",
-            f"Pertahankan pemupukan berimbang dan tambahkan bahan organik rutin untuk menjaga kesuburan lahan bagi {crop_label}.",
+            f"Tanah di lokasi ini sangat mendukung pertumbuhan akar, daun, dan hasil panen {crop_label}.",
+            f"Lanjutkan pemupukan berimbang dan tambahkan pupuk kandang/kompos secara rutin agar tanah tetap subur.",
         )
 
     factors = set(lim_factors)
@@ -280,63 +280,63 @@ def build_crop_impact_and_action(
 
     if crop == "jagung":
         if "ph" in factors:
-            impacts.append("keasaman tanah yang kurang ideal menghambat penyerapan hara oleh akar muda jagung")
-            actions.append("tebar kapur pertanian/dolomit ~2 minggu sebelum tanam")
+            impacts.append("tanah yang terlalu masam membuat akar muda jagung sulit menyerap pupuk")
+            actions.append("tebar kapur pertanian/dolomit sekitar 2 minggu sebelum tanam")
         if "p" in factors:
-            impacts.append("defisit Fosfor memperlambat perkembangan akar awal serta pengisian tongkol jagung")
-            actions.append("berikan pupuk dasar Fosfat (SP-36/TSP) di dekat larikan tanam")
+            impacts.append("kurangnya unsur Fosfor (P) membuat akar lambat tumbuh dan tongkol jagung kurang berisi")
+            actions.append("berikan pupuk SP-36/TSP saat tanam di dekat barisan bibit")
         if "n" in factors:
-            impacts.append("kekurangan Nitrogen menyebabkan daun menguning dan pertumbuhan batang terhambat")
-            actions.append("aplikasikan pupuk Nitrogen (Urea) secara bertahap pada fase awal dan vegetatif aktif")
+            impacts.append("kurangnya Nitrogen (N) membuat daun jagung cepat menguning dan batang tumbuh lambat")
+            actions.append("berikan pupuk Urea atau kompos bertahap saat tanaman mulai tumbuh")
         if "k" in factors:
-            impacts.append("rendahnya Kalium membuat batang jagung lebih rentan rebah dan ukuran biji kurang maksimal")
-            actions.append("tambahkan pupuk Kalium (KCl) untuk memperkuat batang dan pengisian bulir")
+            impacts.append("kurangnya Kalium (K) membuat batang jagung mudah roboh dan ukuran biji kurang penuh")
+            actions.append("tambahkan pupuk KCl untuk memperkuat batang dan mengisi biji jagung")
     elif crop == "kacang_tanah":
         if "ph" in factors:
-            impacts.append("tanah yang terlalu masam mengganggu aktivitas bakteri bintil akar pengikat Nitrogen pada kacang tanah")
-            actions.append("aplikasikan dolomit sebelum tanam untuk menetralkan area perakaran")
+            impacts.append("tanah yang masam mengganggu pertumbuhan bintil akar yang membantu menyuburkan kacang tanah")
+            actions.append("taburkan kapur dolomit sebelum tanam agar tanah tidak terlalu masam")
         if "k" in factors:
-            impacts.append("kekurangan Kalium menghambat pembentukan dan pengisian polong kacang tanah")
-            actions.append("tambahkan pupuk Kalium (KCl) menjelang fase berbunga")
+            impacts.append("kurangnya Kalium (K) membuat polong kacang tanah sulit terbentuk dan isinya kurang padat")
+            actions.append("tambahkan pupuk KCl menjelang tanaman mulai berbunga")
         if "p" in factors:
-            impacts.append("defisit Fosfor menurunkan jumlah bunga dan pembentukan polong")
-            actions.append("berikan pupuk Fosfat (SP-36) sebagai pupuk dasar")
+            impacts.append("kurangnya Fosfor (P) mengurangi jumlah bunga dan bakal polong")
+            actions.append("berikan pupuk SP-36 sebagai pupuk dasar sebelum tanam")
         if "n" in factors:
-            impacts.append("kurangnya Nitrogen awal menghambat pertumbuhan tajuk sebelum bintil akar aktif")
-            actions.append("berikan pupuk starter Nitrogen secukupnya bersama kompos matang")
+            impacts.append("kurangnya Nitrogen awal membuat pertumbuhan daun muda kacang tanah agak lambat")
+            actions.append("tambahkan kompos matang atau sedikit Urea di awal tanam")
     elif crop == "kakao":
         if "ph" in factors:
-            impacts.append("keasaman tanah berlebih mengurangi ketersediaan hara mikro dan mengganggu perakaran dangkal kakao")
-            actions.append("berikan dolomit secara bertahap di piringan tajuk pohon")
+            impacts.append("tanah yang terlalu masam menghambat akar kakao menyerap makanan dari dalam tanah")
+            actions.append("taburkan kapur dolomit secara bertahap di sekeliling bawah tajuk pohon")
         if "n" in factors:
-            impacts.append("defisit Nitrogen menghambat pembentukan tunas baru dan daun produktif kakao")
-            actions.append("berikan pupuk Urea atau pupuk organik terfermentasi di sekitar tajuk")
+            impacts.append("kurangnya Nitrogen (N) membuat tunas baru dan daun muda kakao lambat keluar")
+            actions.append("berikan pupuk Urea atau pupuk kandang/kompos di sekeliling pohon")
         if "p" in factors:
-            impacts.append("kekurangan Fosfor menurunkan pembungaan serta daya tahan akar kakao")
-            actions.append("tambahkan pupuk Fosfat (SP-36) secara berkala")
+            impacts.append("kurangnya Fosfor (P) mengurangi jumlah bunga dan kekuatan akar kakao")
+            actions.append("berikan pupuk SP-36 secara berkala")
         if "k" in factors:
-            impacts.append("rendahnya Kalium menurunkan jumlah buah jadi dan kualitas ukuran biji kakao")
-            actions.append("aplikasikan pupuk KCl saat awal musim hujan")
+            impacts.append("kurangnya Kalium (K) membuat buah kakao mudah rontok dan ukuran bijinya lebih kecil")
+            actions.append("tambahkan pupuk KCl saat awal musim hujan")
     else:
         if "ph" in factors:
-            impacts.append(f"pH tanah di luar rentang ideal menghambat penyerapan nutrisi oleh akar {crop_label}")
-            actions.append(f"lakukan pengapuran (dolomit) untuk menyesuaikan pH menuju target ideal {crop_label}")
+            impacts.append(f"keasaman tanah belum pas sehingga akar {crop_label} sulit menyerap pupuk dengan baik")
+            actions.append(f"berikan kapur pertanian/dolomit agar pH tanah sesuai untuk {crop_label}")
         if "n" in factors:
-            impacts.append(f"defisit Nitrogen menghambat pertumbuhan daun dan fase vegetatif awal {crop_label}")
-            actions.append("tambahkan pupuk Nitrogen (Urea) atau pupuk organik matang")
+            impacts.append(f"kurangnya Nitrogen (N) membuat daun {crop_label} kurang hijau dan tumbuh lambat")
+            actions.append("tambahkan pupuk Urea atau pupuk kompos/kandang yang sudah matang")
         if "p" in factors:
-            impacts.append(f"kekurangan Fosfor memperlambat perkembangan akar serta pembentukan bunga/buah {crop_label}")
-            actions.append("berikan pupuk dasar Fosfat (SP-36 / TSP)")
+            impacts.append(f"kurangnya Fosfor (P) memperlambat pertumbuhan akar serta pembentukan bunga dan buah {crop_label}")
+            actions.append("berikan pupuk dasar SP-36 atau TSP saat tanam")
         if "k" in factors:
-            impacts.append(f"rendahnya Kalium menurunkan daya tahan {crop_label} terhadap stres serta kualitas hasil panen")
-            actions.append("tambahkan pupuk Kalium (KCl) secara terukur")
+            impacts.append(f"kurangnya Kalium (K) membuat {crop_label} lebih rentan penyakit dan hasil panen kurang optimal")
+            actions.append("tambahkan pupuk KCl secukupnya sesuai anjuran")
 
     if not impacts:
-        impacts.append(f"keterbatasan kondisi lahan dapat menurunkan produktivitas {crop_label} dibanding potensi optimalnya")
-        actions.append("lakukan uji tanah lapangan dan konsultasikan dengan penyuluh sebelum tanam")
+        impacts.append(f"kondisi tanah di lokasi ini masih punya kendala alami sehingga hasil {crop_label} belum bisa maksimal")
+        actions.append("cek kondisi tanah langsung bersama penyuluh pertanian setempat sebelum tanam")
 
-    impact_text = f"Dampak ke {crop_label}: " + "; ".join(impacts).capitalize() + "."
-    action_text = "Tindakan singkat: " + "; ".join(actions).capitalize() + " (konfirmasi dosis dengan penyuluh)."
+    impact_text = "; ".join(impacts).capitalize() + "."
+    action_text = "; ".join(actions).capitalize() + " (tanyakan takaran pastinya ke penyuluh)."
     return impact_text, action_text
 
 

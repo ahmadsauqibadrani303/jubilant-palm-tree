@@ -90,13 +90,26 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
   const getZoneMeaning = (zoneKey?: string): string => {
     switch (zoneKey) {
       case 'high':
-        return 'Lahan memiliki cadangan hara makro (N, P, K) yang tinggi dibanding rata-rata wilayah Bogor. Produktivitas sangat potensial jika keasaman (pH) tetap dikelola dengan baik.';
+        return 'Tanah di area ini tergolong kaya unsur hara (N, P, K tinggi). Hasil panen bisa sangat bagus asalkan keasaman tanah (pH) tetap dijaga.';
       case 'medium':
-        return 'Lahan memiliki reaksi tanah (pH) relatif seimbang serta kandungan P dan K cukup baik, namun memerlukan pemupukan Nitrogen (N) berimbang untuk hasil optimal.';
+        return 'Tanah di area ini cukup baik dan pH-nya relatif seimbang. Umumnya hanya perlu tambahan pupuk daun (Nitrogen/Urea) agar hasil lebih maksimal.';
       case 'low':
-        return 'Lahan mengalami keterbatasan hara (cenderung masam serta rendah Fosfor dan Kalium). Memerlukan pembenahan tanah dasar (pengapuran, bahan organik, SP-36/KCl).';
+        return 'Tanah di area ini cenderung agak masam dan masih kurang unsur Fosfor & Kalium. Disarankan membenahi tanah dulu (beri kapur dolomit, kompos, SP-36/KCl).';
       default:
-        return 'Data hara pada poligon ini belum lengkap untuk menentukan makna kelas kesuburan.';
+        return 'Data tanah di area ini belum cukup lengkap untuk dinilai kesuburannya.';
+    }
+  };
+
+  const getFriendlyClassBadge = (cls: string): string => {
+    switch (cls) {
+      case 'S1':
+        return 'Sangat Cocok (S1)';
+      case 'S2':
+        return 'Cukup Cocok (S2)';
+      case 'S3':
+        return 'Kurang Cocok (S3)';
+      default:
+        return 'Tidak Disarankan (N)';
     }
   };
 
@@ -133,9 +146,9 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
               <SparklesIcon className="w-4 h-4" />
             </span>
             <div>
-              <h3 className="text-xs font-bold text-on-surface">Rekomendasi Cerdas AI</h3>
+              <h3 className="text-xs font-bold text-on-surface">Analisis Kesuburan &amp; Rekomendasi AI</h3>
               <p className="text-[10px] text-on-surface-variant">
-                Hybrid K-Means Clustered + Liebig Minimum Law
+                Panduan praktis kondisi tanah &amp; pilihan tanaman
               </p>
             </div>
           </div>
@@ -143,8 +156,8 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
         </div>
 
         {/* Makna Kelas Zona Kesuburan */}
-        <div className="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/40 text-[11px] text-on-surface-variant leading-relaxed">
-          <span className="font-semibold text-on-surface">Makna Kelas Zona: </span>
+        <div className="p-2.5 rounded-lg bg-emerald-50/50 border border-emerald-200/60 text-xs text-on-surface-variant leading-relaxed">
+          <span className="font-semibold text-on-surface block mb-0.5">Kondisi Tanah di Lokasi Ini:</span>
           {getZoneMeaning(analysis.zone?.zone_key)}
         </div>
 
@@ -167,9 +180,9 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
         {/* Ranking Komoditas Terurut */}
         <div className="space-y-2 pt-1">
           <div className="text-xs font-semibold text-on-surface flex items-center justify-between">
-            <span>Peringkat Kesesuaian Komoditas</span>
+            <span>Tanaman yang Cocok di Lahan Ini</span>
             <span className="text-[10px] text-on-surface-variant font-normal">
-              (Hukum Minimum Liebig)
+              Urutan terbaik
             </span>
           </div>
 
@@ -215,9 +228,9 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
                       </div>
                     </div>
 
-                    <div className="text-right">
+                    <div className="text-right shrink-0">
                       <span
-                        className={`inline-block text-xs font-bold px-2 py-0.5 rounded-md ${
+                        className={`inline-block text-[11px] font-bold px-2 py-0.5 rounded-md ${
                           crop.class === 'S1'
                             ? 'bg-emerald-100 text-emerald-800'
                             : crop.class === 'S2'
@@ -227,29 +240,34 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
                             : 'bg-rose-100 text-rose-800'
                         }`}
                       >
-                        Kelas {crop.class}
+                        {getFriendlyClassBadge(crop.class)}
                       </span>
                     </div>
                   </div>
 
-                  <p className="mt-1.5 text-[11px] text-on-surface-variant leading-relaxed">
-                    {crop.reason}
-                  </p>
-                  {(crop.crop_impact || crop.quick_action) && (
-                    <div className="mt-2 pt-2 border-t border-outline-variant/30 space-y-1 text-[11px] leading-snug">
+                  {(crop.crop_impact || crop.quick_action) ? (
+                    <div className="mt-2 pt-2 border-t border-outline-variant/30 space-y-1.5 text-xs leading-relaxed">
                       {crop.crop_impact && (
-                        <p className="text-on-surface/90">
-                          <span className="font-semibold text-on-surface">🌱 </span>
-                          {crop.crop_impact}
-                        </p>
+                        <div className="bg-white/80 rounded-lg p-2 border border-outline-variant/30">
+                          <span className="font-semibold text-on-surface block text-[11px]">
+                            🌱 Efek ke Tanaman {crop.crop_label}:
+                          </span>
+                          <p className="text-on-surface-variant text-[11px] mt-0.5">{crop.crop_impact}</p>
+                        </div>
                       )}
                       {crop.quick_action && (
-                        <p className="text-primary font-medium">
-                          <span className="font-semibold">🛠️ </span>
-                          {crop.quick_action}
-                        </p>
+                        <div className="bg-primary/5 rounded-lg p-2 border border-primary/20">
+                          <span className="font-semibold text-primary block text-[11px]">
+                            🛠️ Saran Langkah Praktis:
+                          </span>
+                          <p className="text-on-surface text-[11px] mt-0.5">{crop.quick_action}</p>
+                        </div>
                       )}
                     </div>
+                  ) : (
+                    <p className="mt-1.5 text-[11px] text-on-surface-variant leading-relaxed">
+                      {crop.reason}
+                    </p>
                   )}
                 </div>
               );
@@ -262,7 +280,7 @@ export const AiRecommendationCard: React.FC<AiRecommendationCardProps> = ({
           <div className="space-y-2 pt-1">
             <span className="text-xs font-semibold text-on-surface flex items-center gap-1.5">
               <WrenchScrewdriverIcon className="w-3.5 h-3.5 text-primary" />
-              Saran Ameliorasi & Perbaikan Hara
+              Langkah Perbaikan Tanah yang Disarankan
             </span>
             <div className="space-y-1.5">
               {analysis.amendments.map((item, idx) => (

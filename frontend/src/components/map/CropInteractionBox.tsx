@@ -165,10 +165,10 @@ export const CropInteractionBox: React.FC<CropInteractionBoxProps> = ({
           </span>
           <div>
             <h4 className="text-xs font-bold text-on-surface">
-              Interaksi 2 Arah: Uji &amp; Kelola Komoditas
+              Cek &amp; Tambah Jenis Tanaman
             </h4>
             <p className="text-[10px] text-on-surface-variant">
-              Pilih, tambah, atau edit komoditas untuk diuji langsung oleh AI Liebig
+              Pilih tanaman yang ingin Anda tanam, atau tambahkan tanaman baru
             </p>
           </div>
         </div>
@@ -220,7 +220,7 @@ export const CropInteractionBox: React.FC<CropInteractionBoxProps> = ({
           className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary/90 disabled:opacity-50 transition-all cursor-pointer"
         >
           <PaperAirplaneIcon className="w-3.5 h-3.5" />
-          <span>{isChecking ? 'AI Sedang Menganalisis...' : 'Tanya AI: Cocok Tanam Ini?'}</span>
+          <span>{isChecking ? 'Sedang Mengecek...' : 'Cek Kecocokan Tanaman Ini'}</span>
         </button>
       </form>
 
@@ -352,7 +352,7 @@ export const CropInteractionBox: React.FC<CropInteractionBoxProps> = ({
           <p className="text-emerald-900 leading-relaxed">{checkResult.ai_response}</p>
 
           <div className="space-y-1 pt-1">
-            <span className="font-semibold text-emerald-950 block">Analisis Selisih (Gap) ke Ideal S1:</span>
+            <span className="font-semibold text-emerald-950 block">Perbandingan Tanah Anda vs Kebutuhan Tanaman:</span>
             {checkResult.nutrient_gaps.map((g) => (
               <div
                 key={g.param}
@@ -365,7 +365,7 @@ export const CropInteractionBox: React.FC<CropInteractionBoxProps> = ({
                 )}
                 <div>
                   <span className="font-semibold text-on-surface">
-                    {g.label} ({g.current_value ?? 'N/A'} | Target: {g.target_s1}):
+                    {g.label} (Lahan: {g.current_value ?? 'N/A'} | Ideal: {g.target_s1}):
                   </span>{' '}
                   <span className="text-on-surface-variant">{g.gap_note}</span>
                 </div>
