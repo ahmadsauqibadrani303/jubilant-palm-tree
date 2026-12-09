@@ -17,8 +17,13 @@ if is_sqlite:
         connect_args={"check_same_thread": False},
     )
 else:
+    # Automatically use Supabase Transaction Pooler (port 6543) to avoid Session Pooler
+    # 15-connection limit (EMAXCONNSESSION) on serverless & concurrent requests.
+    if "pooler.supabase.com:5432" in db_url:
+        db_url = db_url.replace("pooler.supabase.com:5432", "pooler.supabase.com:6543")
+
     pg_connect_args: dict[str, object] = {}
-    if ":6543" in db_url:
+    if ":6543" in db_url or "pooler.supabase.com" in db_url:
         pg_connect_args["prepare_threshold"] = None
 
     use_null_pool = bool(os.environ.get("VERCEL")) or "pooler.supabase.com" in db_url
