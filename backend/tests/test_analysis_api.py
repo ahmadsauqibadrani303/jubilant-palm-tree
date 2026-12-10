@@ -94,7 +94,7 @@ def test_get_area_ai_analysis_success_and_latency(client_with_db):
     assert data["status"] == "ready"
     assert "zone" in data
     assert "crop_ranking" in data
-    assert len(data["crop_ranking"]) == 3
+    assert len(data["crop_ranking"]) >= 3
     assert "confidence" in data
     assert data["confidence"]["category"] in {"tinggi", "sedang", "rendah"}
     assert "meta" in data

@@ -8,6 +8,7 @@ import {
   ExclamationCircleIcon,
 } from '@heroicons/react/24/outline';
 import { cropsService } from '../../services/crops.service';
+import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../../contexts/ToastContext';
 import type {
   CropCheckResponse,
@@ -25,7 +26,9 @@ export const CropInteractionBox: React.FC<CropInteractionBoxProps> = ({
   selectedFeature,
   onCropCatalogUpdated,
 }) => {
+  const { user } = useAuth();
   const { showToast } = useToast();
+  const isExpert = user?.role === 'expert' || user?.role === 'admin';
   const areaId = selectedFeature?.properties?.id;
 
   const [crops, setCrops] = useState<CropCriteriaRead[]>([]);
@@ -165,10 +168,12 @@ export const CropInteractionBox: React.FC<CropInteractionBoxProps> = ({
           </span>
           <div>
             <h4 className="text-xs font-bold text-on-surface">
-              Cek &amp; Tambah Jenis Tanaman
+              {isExpert ? 'Cek & Kelola Jenis Tanaman' : 'Cek Kecocokan Jenis Tanaman'}
             </h4>
             <p className="text-[10px] text-on-surface-variant">
-              Pilih tanaman yang ingin Anda tanam, atau tambahkan tanaman baru
+              {isExpert
+                ? 'Pilih tanaman untuk dicek, atau tambah/edit syarat di Knowledge Base'
+                : 'Pilih jenis tanaman dari katalog untuk mengecek kecocokannya di lahan ini'}
             </p>
           </div>
         </div>
@@ -188,22 +193,26 @@ export const CropInteractionBox: React.FC<CropInteractionBoxProps> = ({
               </option>
             ))}
           </select>
-          <button
-            type="button"
-            onClick={openCreateForm}
-            title="Tambah komoditas baru"
-            className="p-1.5 rounded-lg border border-primary/30 text-primary hover:bg-primary/10 transition-colors"
-          >
-            <PlusCircleIcon className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={openEditForm}
-            title="Edit kriteria komoditas terpilih"
-            className="p-1.5 rounded-lg border border-outline-variant text-on-surface-variant hover:text-primary hover:bg-surface-dim transition-colors"
-          >
-            <PencilSquareIcon className="w-4 h-4" />
-          </button>
+          {isExpert && (
+            <>
+              <button
+                type="button"
+                onClick={openCreateForm}
+                title="Tambah komoditas baru (Khusus Pakar/Admin)"
+                className="p-1.5 rounded-lg border border-primary/30 text-primary hover:bg-primary/10 transition-colors"
+              >
+                <PlusCircleIcon className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={openEditForm}
+                title="Edit kriteria komoditas terpilih (Khusus Pakar/Admin)"
+                className="p-1.5 rounded-lg border border-outline-variant text-on-surface-variant hover:text-primary hover:bg-surface-dim transition-colors"
+              >
+                <PencilSquareIcon className="w-4 h-4" />
+              </button>
+            </>
+          )}
         </div>
 
         <input
@@ -224,8 +233,8 @@ export const CropInteractionBox: React.FC<CropInteractionBoxProps> = ({
         </button>
       </form>
 
-      {/* Form Tambah / Edit Komoditas */}
-      {formMode !== 'none' && (
+      {/* Form Tambah / Edit Komoditas (Khusus Pakar/Admin) */}
+      {isExpert && formMode !== 'none' && (
         <form
           onSubmit={handleSaveCrop}
           className="p-3 rounded-xl bg-surface-container-low border border-outline-variant/60 space-y-2.5"

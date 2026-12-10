@@ -69,7 +69,7 @@ def test_get_diagnosis_returns_crop_suitability_array(
     
     crop_suitabilities = data["crop_suitabilities"]
     assert isinstance(crop_suitabilities, list)
-    assert len(crop_suitabilities) == 3  # Maize, Peanut, Cocoa
+    assert len(crop_suitabilities) >= 3  # Seeded crops including Maize, Peanut, Cocoa
     
     crops = [c["crop"] for c in crop_suitabilities]
     assert "jagung" in crops

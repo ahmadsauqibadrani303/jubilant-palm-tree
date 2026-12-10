@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, require_expert
 from app.db.session import get_db
 from app.models.crop_criteria import CropCriteria, CropInteraction
 from app.models.user import User
@@ -46,7 +46,7 @@ def list_crops(db: Annotated[Session, Depends(get_db)]) -> list[CropCriteria]:
 )
 def create_crop(
     payload: CropCriteriaCreate,
-    current_user: Annotated[User, Depends(get_current_user)],
+    current_user: Annotated[User, Depends(require_expert)],
     db: Annotated[Session, Depends(get_db)],
 ) -> CropCriteria:
     ensure_crop_tables(db)
@@ -75,7 +75,7 @@ def create_crop(
 def update_crop(
     crop_key: str,
     payload: CropCriteriaUpdate,
-    current_user: Annotated[User, Depends(get_current_user)],
+    current_user: Annotated[User, Depends(require_expert)],
     db: Annotated[Session, Depends(get_db)],
 ) -> CropCriteria:
     ensure_crop_tables(db)
